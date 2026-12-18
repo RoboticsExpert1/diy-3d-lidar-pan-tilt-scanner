@@ -55,7 +55,6 @@ Inside `code-en/` and `code-ko/` (identical structure):
 
 The two code versions behave the same. Only comments, GUI labels, and messages differ.
 The STEP file is built from the part meshes, so its curved surfaces are faceted and it is meant for viewing and checking fit, not for editing.
-Printable STL files and the assembly guide are shared separately on GrabCAD (the link is in the video's pinned comment).
 
 ## Parts
 
