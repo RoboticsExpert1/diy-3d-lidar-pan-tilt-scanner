@@ -1,0 +1,83 @@
+<?xml version="1.0"?>
+<!--
+  Pan-Tilt LiDAR (28BYJ-48 x2, VL53L0X), exported from Fusion 360 build (fusion/build_lidar.py)
+  - The pan and tilt axes intersect at the tilt_link origin (O). laser_link is 17.6 mm along the optical axis and 41 mm up from O.
+  - Tilt is driven directly by its motor (-80° to +90°).
+  - Meshes are stored in mm world coordinates (home pose), so the visual origin shifts them back by the link origin.
+-->
+<robot name="pan_tilt_lidar">
+
+  <material name="pla_grey"><color rgba="0.28 0.30 0.34 1"/></material>
+  <material name="pla_orange"><color rgba="0.92 0.47 0.12 1"/></material>
+
+  <link name="base_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="meshes/base_link.stl" scale="0.001 0.001 0.001"/></geometry>
+      <material name="pla_grey"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.018" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.0445" length="0.036"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="-0.00117 0.00000 0.01799" rpy="0 0 0"/>
+      <mass value="0.0970"/>
+      <inertia ixx="4.094e-05" ixy="1.092e-11" ixz="1.745e-06" iyy="4.791e-05" iyz="1.799e-12" izz="6.009e-05"/>
+    </inertial>
+  </link>
+
+  <link name="pan_link">
+    <visual>
+      <origin xyz="0 0 -0.041" rpy="0 0 0"/>
+      <geometry><mesh filename="meshes/pan_link.stl" scale="0.001 0.001 0.001"/></geometry>
+      <material name="pla_orange"/>
+    </visual>
+    <inertial>
+      <origin xyz="0.00015 0.00581 0.02068" rpy="0 0 0"/>
+      <mass value="0.1040"/>
+      <inertia ixx="6.628e-05" ixy="9.262e-08" ixz="3.616e-07" iyy="4.760e-05" iyz="-7.007e-06" izz="5.425e-05"/>
+    </inertial>
+  </link>
+
+  <link name="tilt_link">
+    <visual>
+      <origin xyz="0 0 -0.082" rpy="0 0 0"/>
+      <geometry><mesh filename="meshes/tilt_link.stl" scale="0.001 0.001 0.001"/></geometry>
+      <material name="pla_orange"/>
+    </visual>
+    <inertial>
+      <origin xyz="0.00167 -0.00289 0.02062" rpy="0 0 0"/>
+      <mass value="0.0202"/>
+      <inertia ixx="1.026e-05" ixy="-1.015e-07" ixz="-2.044e-06" iyy="1.004e-05" iyz="-1.067e-06" izz="2.883e-06"/>
+    </inertial>
+  </link>
+
+  <link name="laser_link"/>
+
+  <!-- pan: 28BYJ-48 direct drive -->
+  <joint name="pan_joint" type="revolute">
+    <parent link="base_link"/>
+    <child link="pan_link"/>
+    <origin xyz="0 0 0.041" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-2.7053" upper="2.7053" effort="0.03" velocity="1.0"/>
+  </joint>
+
+  <!-- tilt: + = looking up -->
+  <joint name="tilt_joint" type="revolute">
+    <parent link="pan_link"/>
+    <child link="tilt_link"/>
+    <origin xyz="0 0 0.041" rpy="0 0 0"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="-1.3963" upper="1.5708" effort="0.03" velocity="1.0"/>
+  </joint>
+
+  <!-- laser chip surface: 17.6 mm ahead along the optical axis and 41 mm up from the pan/tilt axis intersection (tilt_link origin) (SeenGreat SG-S53-L0X) -->
+  <joint name="laser_joint" type="fixed">
+    <parent link="tilt_link"/>
+    <child link="laser_link"/>
+    <origin xyz="0.0176 0 0.041" rpy="0 0 0"/>
+  </joint>
+
+</robot>
