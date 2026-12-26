@@ -1,6 +1,6 @@
 __pycache__/
 *.pyc
-code-en/scans/*
-code-ko/scans/*
-!code-en/scans/.gitkeep
-!code-ko/scans/.gitkeep
+English/scans/*
+한국어/scans/*
+!English/scans/.gitkeep
+!한국어/scans/.gitkeep

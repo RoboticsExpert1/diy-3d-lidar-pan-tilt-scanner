@@ -1,20 +1,35 @@
 # Pan-Tilt LiDAR 3D Mapper (28BYJ-48 ×2 + VL53L0X)
 
-**English** | [한국어](README.ko.md)
+[English](README.md) | [한국어](README.ko.md)
 
-[![Watch the video on YouTube](docs/thumbnail.jpg)](https://youtu.be/_S7-_IcRZ8g)
-
-> ▶ Click the image to watch the build video on YouTube.
-
-A 3D scanner that copies a real room into a point cloud and a mesh with **one distance sensor and two cheap stepper motors**. About 10,000 KRW (~US$8) of parts, 3D-printed.
+[![Watch the build video](https://img.youtube.com/vi/_S7-_IcRZ8g/maxresdefault.jpg)](https://youtu.be/_S7-_IcRZ8g)
 
 [![Operation example](docs/operation.gif)](https://youtu.be/_S7-_IcRZ8g)
 
-| Link | |
+A 3D scanner that copies a real room into a point cloud and a mesh with **one distance sensor and two cheap stepper motors**. About 10,000 KRW (~US$8) of parts, 3D-printed.
+
+| | |
 |---|---|
-| 🎬 Video | https://youtu.be/_S7-_IcRZ8g |
-| 🧩 CAD (STEP assembly) | [cad/pan_tilt_lidar_assembly.step](cad/pan_tilt_lidar_assembly.step) |
-| 💻 Code | [English](code-en/) · [한국어](code-ko/) |
+| Video | https://youtu.be/_S7-_IcRZ8g |
+
+> **Subtitles in 21 languages.** Turn on CC in the video and pick your language: Korean, Dutch, German, Russian, Vietnamese, Bengali, Spanish, Arabic, English, Ukrainian, Italian, Indonesian, Japanese, Chinese (Traditional), Thai, Turkish, Portuguese, Polish, French, Filipino, Hindi.
+
+## What's in this repo
+
+| Path | Contents |
+|---|---|
+| [3D Model/pan_tilt_lidar_assembly.step](3D%20Model/pan_tilt_lidar_assembly.step) | STEP file of the whole assembly (mm) |
+| [English/](English) | **English version** of the code: comments and GUI text in English (everything below is inside it) |
+| [한국어/](한국어) | Korean version of the same code |
+| [English/controller/](English/controller) | Python controller (`app.py`) |
+| [English/urdf/](English/urdf) | URDF and link meshes (used by the controller for the 3D model and dimensions) |
+| [English/firmware/lidar_scanner/](English/firmware/lidar_scanner) | Arduino firmware |
+| [docs/](docs) | Images used in this README |
+
+The two code versions behave the same. Only comments, GUI labels, and messages differ.
+The STEP file is built from the part meshes, so its curved surfaces are faceted and it is meant for viewing and checking fit, not for editing.
+
+## How it works
 
 The pan and tilt axes meet at one point **O** (82 mm above the base bottom). The tilt axis is driven directly by its motor.
 The sensor, a SeenGreat **SG-S53-L0X** (25×18 mm, VL53L0X chip on the back), sits **17.6 mm along the optical axis and 41 mm up** from O.
@@ -26,7 +41,7 @@ The Arduino and the ULN2003 drivers stay outside the device.
 | Base / turntable | Ø67 × 36 / Ø72 |
 | Overall height | about 142 mm |
 
-## Kinematics
+### Kinematics
 
 ```
 P = O + Rz(pan) · [ (0.0176 + r) · f + 0.041 · u ]
@@ -36,27 +51,9 @@ r = measured distance [m]
 ```
 
 Expanded: with `d = 0.0176 + r` and `L = d·cos t − 0.041·sin t`, `x = L·cos p`, `y = L·sin p`, `z = 0.082 + d·sin t + 0.041·cos t`.
-The dimensions are read from `urdf/pan_tilt_lidar.urdf`. Run `python code-en/controller/test_kinematics.py` to check that the controller's formula matches the URDF forward kinematics.
+The dimensions are read from `English/urdf/pan_tilt_lidar.urdf`. Run `python English/controller/test_kinematics.py` to check that the controller's formula matches the URDF forward kinematics.
 
-| Folder | Contents |
-|---|---|
-| `code-en/` | **English version** of the code (comments and GUI text in English) |
-| `code-ko/` | **Korean version** of the same code (한국어 주석 · 화면 글자) |
-| `cad/` | STEP file of the whole assembly (mm) |
-| `docs/` | Images used in this README |
-
-Inside `code-en/` and `code-ko/` (identical structure):
-
-| Folder | Contents |
-|---|---|
-| `controller/` | Python controller (`app.py`) |
-| `urdf/` | URDF and link meshes (used by the controller for the 3D model and dimensions) |
-| `firmware/lidar_scanner/` | Arduino firmware |
-
-The two code versions behave the same. Only comments, GUI labels, and messages differ.
-The STEP file is built from the part meshes, so its curved surfaces are faceted and it is meant for viewing and checking fit, not for editing.
-
-## Parts
+## Purchased parts
 
 - 28BYJ-48 (5 V) + ULN2003 ×2, Arduino Uno, SeenGreat SG-S53-L0X
 - **M4×6 socket head screws (head Ø7)** ×10: pan motor 2, tilt motor 2, upright feet 4, tilt pivot 1, bottom cap 1
@@ -79,7 +76,7 @@ The motor cables (about 25 cm) and the sensor cable leave the base and run to th
 
 ## Firmware
 
-Arduino IDE → Library Manager → install **"VL53L0X" by Pololu** → upload `code-en/firmware/lidar_scanner/lidar_scanner.ino` (or the same file in `code-ko/`) (board: Arduino Uno).
+Arduino IDE → Library Manager → install **"VL53L0X" by Pololu** → upload `English/firmware/lidar_scanner/lidar_scanner.ino` (or the same file in `한국어/`) (board: Arduino Uno).
 
 - Both motors run half-step at the same time from a 10 kHz Timer1.
 - **Acceleration and deceleration happen only in the margin outside the scan range.** Only samples taken while both axes were at constant speed are sent as `S`. The rest are sent as `R` and are used only to draw the beam.
@@ -90,7 +87,7 @@ Arduino IDE → Library Manager → install **"VL53L0X" by Pololu** → upload `
 ## Controller
 
 ```
-cd code-en                (or  cd code-ko  for the Korean GUI)
+cd English                (or  cd 한국어  for the Korean GUI)
 pip install -r requirements.txt
 run_controller.bat        (or  python controller/app.py)
 run_simulation.bat        (virtual room scan, no hardware needed)
@@ -153,11 +150,15 @@ The 28BYJ-48 has **no home sensor**, so the program cannot know where the motor 
 6. When it says *Scan complete*, press **[Save STL]** and **[Save point cloud (XYZ)]**. Open the STL in any viewer or slicer, or the XYZ in CloudCompare or MeshLab.
 7. Press **[Clear map]** before the next scan.
 
-## Limitations
+## Limits
 
 - The VL53L0X beam spreads about 25°, so corners come out rounded. The effective range is about 2 m in long-range mode.
 - The 28BYJ-48 has about 1° of gear backlash. Scan lines of a back-and-forth sweep can be slightly offset from each other.
 
 ## License
 
-[LSC Personal Use License v1.1](LICENSE.en.md) (Korean original: [LICENSE](LICENSE)). Personal, non-commercial use only. Companies, institutions, redistribution, and publishing content made with these materials need prior written permission (see section 3-1 of the license).
+[LSC Personal Use License v1.1](LICENSE.en.md) (Korean original: [LICENSE](LICENSE)). Free for personal, non-commercial use. Company or institutional use, redistribution, and publishing content made with these files need prior written permission (section 3-1).
+
+## Author
+
+LEE SUCHEOL (이수철) · YouTube [@robotics_expert](https://www.youtube.com/@robotics_expert) · GitHub [RoboticsExpert1](https://github.com/RoboticsExpert1)
